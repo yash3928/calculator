@@ -1,23 +1,40 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>유량조정조 이송유량 계산기</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:#1d2935;font-family:system-ui,"Malgun Gothic",sans-serif}header{background:linear-gradient(120deg,#12324a,#1d6388);color:white;padding:26px 18px 32px}main{max-width:720px;margin:-14px auto 28px;padding:0 14px}.card{background:white;border:1px solid #dbe4ec;border-radius:16px;padding:20px;box-shadow:0 5px 20px #1b34420b}h1{font-size:24px;margin:7px 0}header p{margin:0;color:#d7e8f2;font-size:14px}h2{font-size:19px;margin:0 0 6px}.desc{font-size:13px;color:#64748b;margin:0 0 20px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;min-width:0}.field{min-width:0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}input{display:block;width:100%;max-width:100%;min-width:0;padding:13px;border:1px solid #cbd5df;border-radius:10px;font-size:17px}input[type=time]{width:100%;min-width:0;max-width:100%;appearance:none;-webkit-appearance:none;font-size:16px;padding:12px 8px}.timebox{grid-column:1/-1;min-width:0;overflow:hidden;background:#f7f9fb;border:1px solid #dbe4ec;border-radius:12px;padding:14px}.timegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}.timegrid>.field{min-width:0;overflow:hidden}.hint{font-size:11px;color:#64748b;margin-top:6px}.result{margin-top:18px;padding:19px;border-radius:13px;background:#eaf5fb;border:1px solid #cce6f5}.caption{font-size:13px;color:#36566c;font-weight:700}.value{font-size:34px;font-weight:800;color:#075b8e;margin:5px 0}.value small{font-size:15px}.details{font-size:13px;color:#36566c;line-height:1.8}.basis,.formula{margin-top:15px;padding:13px;border:1px solid #dbe4ec;border-radius:10px;font-size:13px;line-height:1.8}.basisrow{display:flex;justify-content:space-between;padding:5px 0;gap:10px}.basisrow span{color:#64748b}.formula{background:#f7f9fb;color:#526273;font-size:12px}.warning{margin-top:14px;background:#fff8e8;border:1px solid #f2d69b;color:#765313;border-radius:10px;padding:12px;font-size:12px;line-height:1.7}.error{color:#b42318;font-size:13px;min-height:18px;margin-top:10px}footer{max-width:720px;margin:auto;padding:0 18px 25px;color:#718096;font-size:11px;line-height:1.7}@media(max-width:540px){.grid{grid-template-columns:1fr}.timebox{grid-column:auto}.card{padding:16px}.value{font-size:30px}}
-</style></head><body><header><div style="max-width:720px;margin:auto"><div style="font-size:12px;letter-spacing:.1em;opacity:.8">WASTEWATER FACILITY · FIELD CALCULATOR</div><h1>유량조정조 이송유량 계산기</h1><p>전체 용량과 전체 높이를 기준으로 목표 수위까지 필요한 이송 유량 계산</p></div></header>
-<main><section class="card"><h2>운전 조건 입력</h2><p class="desc">현재 수위, 목표 수위, 운전 시작·종료 시간을 입력하세요.</p>
+*{box-sizing:border-box}body{margin:0;background:#eef2f6;color:#1d2935;font-family:system-ui,"Malgun Gothic",sans-serif;font-size:14px}
+header{background:linear-gradient(120deg,#12324a,#1d6388);color:white;padding:12px 14px}
+.head{max-width:430px;margin:auto}header .eyebrow{font-size:10px;letter-spacing:.08em;opacity:.8}h1{font-size:19px;margin:3px 0}header p{margin:0;color:#d7e8f2;font-size:11px}
+main{width:min(100% - 18px,430px);margin:10px auto 14px}.card{background:white;border:1px solid #dbe4ec;border-radius:12px;padding:14px;box-shadow:0 3px 12px #1b34420b}
+h2{font-size:16px;margin:0 0 4px}.desc{font-size:11px;color:#64748b;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.field{min-width:0}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}
+input{display:block;width:100%;min-width:0;padding:10px 9px;border:1px solid #cbd5df;border-radius:8px;font-size:17px;background:#fff;color:#172b3b}
+.field.hours{grid-column:1/-1}.unit{font-size:11px;color:#64748b;margin:4px 0 0}
+.result{margin-top:12px;padding:13px;border-radius:10px;background:#eaf5fb;border:1px solid #cce6f5}.caption{font-size:12px;color:#36566c;font-weight:700}.value{font-size:30px;font-weight:800;color:#075b8e;margin:2px 0}.value small{font-size:13px}.details{font-size:12px;color:#36566c;line-height:1.6}
+.basis{margin-top:10px;padding:9px 11px;border:1px solid #dbe4ec;border-radius:9px;font-size:11px}.basis strong{font-size:12px}.basisrow{display:flex;justify-content:space-between;padding:3px 0;gap:8px}.basisrow span{color:#64748b}.formula{margin-top:8px;padding:9px 11px;border-radius:8px;background:#f7f9fb;color:#526273;font-size:10px;line-height:1.6}.error{color:#b42318;font-size:12px;min-height:16px;margin-top:7px}
+footer{width:min(100% - 24px,430px);margin:0 auto;padding:0 2px 12px;color:#718096;font-size:10px;line-height:1.5}
+@media(max-width:360px){main{width:calc(100% - 12px)}.card{padding:11px}.value{font-size:26px}}
+</style></head><body><header><div class="head"><div class="eyebrow">WASTEWATER FACILITY · FIELD CALCULATOR</div><h1>유량조정조 이송유량 계산기</h1><p>목표 수위까지 낮추기 위한 시간당 이송유량 산정</p></div></header>
+<main><section class="card"><h2>운전 조건 입력</h2><p class="desc">수위와 운전시간을 입력하면 필요 유량을 계산합니다.</p>
 <div class="grid">
-<div class="field"><label for="cur">현재 수위 (m)</label><input id="cur" type="number" min="0" max="12.6" step="any" value="3.8" oninput="calc()"></div>
-<div class="field"><label for="tar">목표 수위 (m)</label><input id="tar" type="number" min="0" max="12.6" step="any" value="1.5" oninput="calc()"></div>
-<div class="timebox"><div class="timegrid"><div class="field"><label for="start">운전 시작 시간</label><input id="start" type="time" value="08:00" oninput="calc()"></div><div class="field"><label for="end">운전 종료 시간</label><input id="end" type="time" value="12:00" oninput="calc()"></div></div><div class="hint">종료 시간이 시작 시간보다 빠르면 다음 날 종료로 계산합니다.</div></div></div>
-<div class="result"><div class="caption">필요 시간당 이송 유량</div><div class="value" id="flow">273.81 <small>m³/hr</small></div><div class="details" id="detail">수위 차이 2.30m · 운전시간 4시간 00분<br>필요 배출 체적 1,095.24m³</div></div>
+<div class="field"><label for="cur">현재 수위 (m)</label><input id="cur" type="number" min="0" max="12.6" step="any" value="3.8" inputmode="decimal" oninput="calc()"></div>
+<div class="field"><label for="tar">목표 수위 (m)</label><input id="tar" type="number" min="0" max="12.6" step="any" value="1.5" inputmode="decimal" oninput="calc()"></div>
+<div class="field hours"><label for="hours">운전시간 (시간)</label><input id="hours" type="number" min="0.01" step="0.1" value="4" placeholder="예: 4" inputmode="decimal" oninput="calc()"><div class="unit">예: 4시간 운전이면 4 입력</div></div>
+</div>
+<div class="result"><div class="caption">필요 시간당 이송 유량</div><div class="value" id="flow">273.81 <small>m³/hr</small></div><div class="details" id="detail">수위 차이 2.30m · 운전시간 4시간<br>필요 배출 체적 1,095.24m³</div></div>
 <div class="basis"><strong>계산 기준값</strong><div class="basisrow"><span>전체 용량</span><b>6,000m³</b></div><div class="basisrow"><span>전체 높이</span><b>12.6m</b></div><div class="basisrow"><span>수위 1m당 환산 체적</span><b>476.19m³/m</b></div></div>
 <div class="formula">수위 1m당 체적 = 6,000 ÷ 12.6 = 476.19m³/m<br>필요 배출 체적 = (현재 수위 − 목표 수위) × 476.19<br>필요 이송 유량 = 필요 배출 체적 ÷ 운전시간</div>
 <div class="error" id="err"></div></section></main>
 <footer>본 계산기는 이론상 평균 이송 유량을 산출합니다. 실제 펌프 유량은 펌프 성능곡선, 배관 손실, 병렬 운전 대수, 유입량 및 인버터 주파수에 따라 달라질 수 있습니다.</footer>
 <script>
-function calc(){let c=Number(cur.value),t=Number(tar.value),s=start.value,e=end.value;let er=document.getElementById('err'),f=document.getElementById('flow'),d=document.getElementById('detail');function bad(x){er.textContent=x;f.textContent='계산 불가';d.textContent='입력값을 확인하세요.'}
-if(!Number.isFinite(c)||!Number.isFinite(t)||c<0||t<0||!s||!e){bad('수위와 운전 시간을 올바르게 입력하세요.');return}
-if(c>12.6||t>12.6){bad('수위는 전체 높이 12.6m를 초과할 수 없습니다.');return}
-if(c<t){bad('목표 수위가 현재 수위보다 높습니다. 수위를 낮추는 계산인지 확인하세요.');return}
-let [sh,sm]=s.split(':').map(Number),[eh,em]=e.split(':').map(Number),mins=eh*60+em-(sh*60+sm);if(mins<=0)mins+=1440;
-let diff=c-t,vol=diff*(6000/12.6),q=vol/(mins/60);er.textContent='';f.innerHTML=q.toLocaleString('ko-KR',{maximumFractionDigits:2})+' <small>m³/hr</small>';d.innerHTML=`수위 차이 ${diff.toFixed(2)}m · 운전시간 ${Math.floor(mins/60)}시간 ${mins%60}분<br>필요 배출 체적 ${vol.toLocaleString('ko-KR',{maximumFractionDigits:2})}m³`;}
+function calc(){
+ const c=Number(document.getElementById('cur').value),t=Number(document.getElementById('tar').value),h=Number(document.getElementById('hours').value);
+ const er=document.getElementById('err'),f=document.getElementById('flow'),d=document.getElementById('detail');
+ function bad(x){er.textContent=x;f.textContent='계산 불가';d.textContent='입력값을 확인하세요.'}
+ if(document.getElementById('cur').value===''||document.getElementById('tar').value===''||document.getElementById('hours').value===''||!Number.isFinite(c)||!Number.isFinite(t)||!Number.isFinite(h)||c<0||t<0||h<=0){bad('현재 수위, 목표 수위 및 운전시간을 올바르게 입력하세요.');return}
+ if(c>12.6||t>12.6){bad('수위는 전체 높이 12.6m를 초과할 수 없습니다.');return}
+ if(c<t){bad('목표 수위가 현재 수위보다 높습니다. 수위를 낮추는 계산인지 확인하세요.');return}
+ const diff=c-t,vol=diff*(6000/12.6),q=vol/h;
+ er.textContent='';f.innerHTML=q.toLocaleString('ko-KR',{maximumFractionDigits:2})+' <small>m³/hr</small>';
+ d.innerHTML=`수위 차이 ${diff.toFixed(2)}m · 운전시간 ${h.toLocaleString('ko-KR',{maximumFractionDigits:2})}시간<br>필요 배출 체적 ${vol.toLocaleString('ko-KR',{maximumFractionDigits:2})}m³`;
+}
 calc();
 </script></body></html>
