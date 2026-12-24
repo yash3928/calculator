@@ -1,17 +1,17 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>유량조정조 이송유량 계산기</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eef2f6;color:#1d2935;font-family:system-ui,"Malgun Gothic",sans-serif;font-size:14px}
-header{background:linear-gradient(120deg,#12324a,#1d6388);color:white;padding:12px 14px}
+header{background:linear-gradient(120deg,#12324a,#1d6388);color:white;padding:12px 14px;text-align:center}
 .head{max-width:430px;margin:auto}header .eyebrow{font-size:10px;letter-spacing:.08em;opacity:.8}h1{font-size:19px;margin:3px 0}header p{margin:0;color:#d7e8f2;font-size:11px}
-main{width:min(100% - 18px,430px);margin:10px auto 14px}.card{background:white;border:1px solid #dbe4ec;border-radius:12px;padding:14px;box-shadow:0 3px 12px #1b34420b}
-h2{font-size:16px;margin:0 0 4px}.desc{font-size:11px;color:#64748b;margin:0 0 12px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.field{min-width:0}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}
-input{display:block;width:100%;min-width:0;padding:10px 9px;border:1px solid #cbd5df;border-radius:8px;font-size:17px;background:#fff;color:#172b3b}
-.field.hours{grid-column:1/-1}.unit{font-size:11px;color:#64748b;margin:4px 0 0}
-.result{margin-top:12px;padding:13px;border-radius:10px;background:#eaf5fb;border:1px solid #cce6f5}.caption{font-size:12px;color:#36566c;font-weight:700}.value{font-size:30px;font-weight:800;color:#075b8e;margin:2px 0}.value small{font-size:13px}.details{font-size:12px;color:#36566c;line-height:1.6}
-.basis{margin-top:10px;padding:9px 11px;border:1px solid #dbe4ec;border-radius:9px;font-size:11px}.basis strong{font-size:12px}.basisrow{display:flex;justify-content:space-between;padding:3px 0;gap:8px}.basisrow span{color:#64748b}.formula{margin-top:8px;padding:9px 11px;border-radius:8px;background:#f7f9fb;color:#526273;font-size:10px;line-height:1.6}.error{color:#b42318;font-size:12px;min-height:16px;margin-top:7px}
-footer{width:min(100% - 24px,430px);margin:0 auto;padding:0 2px 12px;color:#718096;font-size:10px;line-height:1.5}
-@media(max-width:360px){main{width:calc(100% - 12px)}.card{padding:11px}.value{font-size:26px}}
+main{width:min(100% - 18px,430px);margin:10px auto 14px;text-align:center}.card{background:white;border:1px solid #dbe4ec;border-radius:12px;padding:14px;box-shadow:0 3px 12px #1b34420b;text-align:center}
+h2{font-size:16px;margin:0 0 4px;text-align:center}.desc{font-size:11px;color:#64748b;margin:0 0 12px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.field{min-width:0;text-align:center}.field label{display:flex;align-items:center;justify-content:center;min-height:30px;font-size:11px;font-weight:700;margin-bottom:5px;white-space:nowrap}
+input{display:block;width:100%;min-width:0;padding:9px 4px;border:1px solid #cbd5df;border-radius:8px;font-size:17px;text-align:center;background:#fff;color:#172b3b}
+.field.hours{grid-column:auto}.unit{font-size:10px;color:#64748b;margin:4px 0 0;text-align:center}
+.result{margin-top:12px;padding:16px 10px;border-radius:12px;background:#e5f3fb;border:2px solid #9bcde7;text-align:center}.caption{font-size:14px;color:#244d66;font-weight:800}.value{font-size:40px;line-height:1.2;font-weight:900;color:#005b91;margin:7px 0}.value small{font-size:16px}.details{font-size:13px;font-weight:600;color:#244d66;line-height:1.7;text-align:center}
+.fold{margin-top:9px;border:1px solid #dbe4ec;border-radius:9px;background:#fff;text-align:left;overflow:hidden}.fold summary{list-style:none;cursor:pointer;padding:10px 12px;font-size:12px;font-weight:800;text-align:center;color:#334155}.fold summary::-webkit-details-marker{display:none}.fold summary:after{content:"＋";float:right;color:#64748b}.fold[open] summary:after{content:"－"}.fold-content{padding:3px 14px 12px;text-align:left;font-size:11px;line-height:1.8;color:#526273;border-top:1px solid #edf1f5}.basisrow{display:flex;justify-content:space-between;gap:12px;padding:3px 0;text-align:left}.basisrow span{color:#64748b}.basisrow b{color:#1d2935}.formula-lines{margin:0;padding-left:18px;text-align:left}.formula-lines li{padding:2px 0}.error{color:#b42318;font-size:12px;min-height:16px;margin-top:7px;text-align:center}
+footer{width:min(100% - 24px,430px);margin:0 auto;padding:0 2px 12px;color:#718096;font-size:10px;line-height:1.5;text-align:center}
+@media(max-width:360px){main{width:calc(100% - 12px)}.card{padding:10px}.grid{gap:5px}.field label{font-size:10px}.value{font-size:34px}.value small{font-size:14px}}
 </style></head><body><header><div class="head"><div class="eyebrow">WASTEWATER FACILITY · FIELD CALCULATOR</div><h1>유량조정조 이송유량 계산기</h1><p>목표 수위까지 낮추기 위한 시간당 이송유량 산정</p></div></header>
 <main><section class="card"><h2>운전 조건 입력</h2><p class="desc">수위와 운전시간을 입력하면 필요 유량을 계산합니다.</p>
 <div class="grid">
@@ -20,8 +20,8 @@ footer{width:min(100% - 24px,430px);margin:0 auto;padding:0 2px 12px;color:#7180
 <div class="field hours"><label for="hours">운전시간 (시간)</label><input id="hours" type="number" min="0.01" step="0.1" value="4" placeholder="예: 4" inputmode="decimal" oninput="calc()"><div class="unit">예: 4시간 운전이면 4 입력</div></div>
 </div>
 <div class="result"><div class="caption">필요 시간당 이송 유량</div><div class="value" id="flow">273.81 <small>m³/hr</small></div><div class="details" id="detail">수위 차이 2.30m · 운전시간 4시간<br>필요 배출 체적 1,095.24m³</div></div>
-<div class="basis"><strong>계산 기준값</strong><div class="basisrow"><span>전체 용량</span><b>6,000m³</b></div><div class="basisrow"><span>전체 높이</span><b>12.6m</b></div><div class="basisrow"><span>수위 1m당 환산 체적</span><b>476.19m³/m</b></div></div>
-<div class="formula">수위 1m당 체적 = 6,000 ÷ 12.6 = 476.19m³/m<br>필요 배출 체적 = (현재 수위 − 목표 수위) × 476.19<br>필요 이송 유량 = 필요 배출 체적 ÷ 운전시간</div>
+<details class="fold"><summary>계산 기준값 보기</summary><div class="fold-content"><div class="basisrow"><span>전체 용량</span><b>6,000m³</b></div><div class="basisrow"><span>전체 높이</span><b>12.6m</b></div><div class="basisrow"><span>수위 1m당 환산 체적</span><b>476.19m³/m</b></div></div></details>
+<details class="fold"><summary>계산식 보기</summary><div class="fold-content"><ol class="formula-lines"><li>수위 1m당 체적 = 6,000 ÷ 12.6 = 476.19m³/m</li><li>필요 배출 체적 = (현재 수위 − 목표 수위) × 476.19</li><li>필요 이송 유량 = 필요 배출 체적 ÷ 운전시간</li></ol></div></details>
 <div class="error" id="err"></div></section></main>
 <footer>본 계산기는 이론상 평균 이송 유량을 산출합니다. 실제 펌프 유량은 펌프 성능곡선, 배관 손실, 병렬 운전 대수, 유입량 및 인버터 주파수에 따라 달라질 수 있습니다.</footer>
 <script>
