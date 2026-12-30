@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>저류조 이송유량 계산기</title>
+<style type="text/css">
+* { box-sizing: border-box; }
+body { margin:0; background:#eef2f6; color:#1d2935; font-family:Arial,"Malgun Gothic",sans-serif; font-size:14px; }
+header { background:#12324a; color:#fff; padding:12px 14px; text-align:center; }
+.head { max-width:430px; margin:0 auto; }
+.eyebrow { font-size:10px; letter-spacing:1px; }
+h1 { font-size:19px; margin:4px 0; }
+header p { margin:0; color:#d7e8f2; font-size:11px; }
+main { width:94%; max-width:430px; margin:10px auto 14px; text-align:center; }
+.card { background:#fff; border:1px solid #dbe4ec; border-radius:12px; padding:14px; text-align:center; }
+h2 { font-size:16px; margin:0 0 4px; }
+.desc { font-size:11px; color:#64748b; margin:0 0 12px; }
+.grid { width:100%; overflow:hidden; }
+.field { float:left; width:32%; margin-right:2%; text-align:center; }
+.field.last { margin-right:0; }
+.field label { display:block; min-height:30px; font-size:11px; font-weight:bold; margin-bottom:5px; line-height:30px; white-space:nowrap; }
+input { display:block; width:100%; padding:9px 3px; border:1px solid #cbd5df; border-radius:8px; font-size:17px; text-align:center; background:#fff; color:#172b3b; }
+.clear { clear:both; }
+.result { margin-top:12px; padding:16px 10px; border-radius:12px; background:#e5f3fb; border:2px solid #9bcde7; text-align:center; }
+.caption { font-size:14px; color:#244d66; font-weight:bold; }
+.value { font-size:36px; line-height:1.3; font-weight:bold; color:#005b91; margin:7px 0; }
+.value small { font-size:16px; }
+.details { font-size:13px; font-weight:bold; color:#244d66; line-height:1.7; }
+.fold { margin-top:9px; border:1px solid #dbe4ec; border-radius:9px; background:#fff; text-align:left; overflow:hidden; }
+.fold button { display:block; width:100%; border:0; background:#fff; cursor:pointer; padding:10px 12px; font-size:12px; font-weight:bold; color:#334155; text-align:center; }
+.fold-content { display:none; padding:8px 14px 12px; font-size:11px; line-height:1.8; color:#526273; border-top:1px solid #edf1f5; }
+.basisrow { overflow:hidden; padding:3px 0; }
+.basisrow span { float:left; color:#64748b; }
+.basisrow b { float:right; color:#1d2935; }
+.formula-lines { margin:0; padding-left:18px; }
+.formula-lines li { padding:2px 0; }
+.error { color:#b42318; font-size:12px; min-height:16px; margin-top:7px; }
+footer { width:94%; max-width:430px; margin:0 auto; padding:0 2px 12px; color:#718096; font-size:10px; line-height:1.5; text-align:center; }
+@media screen and (max-width:360px) {
+ main { width:96%; }
+ .card { padding:10px; }
+ .field { width:32%; margin-right:2%; }
+ .field.last { margin-right:0; }
+ .field label { font-size:10px; }
+ .value { font-size:30px; }
+}
+
+.tank-select { display:flex; gap:7px; margin-bottom:10px; }
+.tank-btn { flex:1; padding:10px 5px; border:1px solid #cbd5df; border-radius:8px; background:#fff; color:#334155; font-size:12px; font-weight:bold; cursor:pointer; }
+.tank-btn.active { background:#e8f2fb; border:2px solid #2d78b7; color:#124d78; }
+.tank-name { margin:0 0 10px; font-size:13px; font-weight:bold; color:#244d66; }
+
+</style>
+<script type="text/javascript">
+var tankConfigs = {
+  balance: {
+    name: "유량조정조",
+    volume: 6000,
+    height: 12.6,
+    area: 6000 / 12.6,
+    max: 12.6,
+    basis: [
+      ["전체 용량", "6,000m³"],
+      ["전체 높이", "12.6m"],
+      ["수위 1m당 환산 체적", "476.19m³/m"]
+    ],
+    formula: [
+      "수위 1m당 체적 = 6,000 ÷ 12.6 = 476.19m³/m",
+      "필요 배출 체적 = (현재 수위 − 목표 수위) × 476.19",
+      "필요 이송 유량 = 필요 배출 체적 ÷ 운전시간"
+    ]
+  },
+  manure: {
+    name: "분뇨 저류조",
+    volume: 392,
+    height: 4.5,
+    area: 392 / 4.5,
+    max: 4.5,
+    basis: [
+      ["조 규격", "7.50mB × 11.60mL × 4.5mH"],
+      ["전체 용량", "392m³"],
+      ["수위 1m당 환산 체적", "87.11m³/m"],
+      ["일일 처리용량", "86.7m³/day"]
+    ],
+    formula: [
+      "수위 1m당 체적 = 392 ÷ 4.5 = 87.11m³/m",
+      "필요 배출 체적 = (현재 수위 − 목표 수위) × 87.11",
+      "필요 이송 유량 = 필요 배출 체적 ÷ 운전시간"
+    ]
+  }
+};
+var activeTank = "balance";
+function toggleFold(id) {
+    var el = document.getElementById(id);
+    if (el.style.display === "block") { el.style.display = "none"; }
+    else { el.style.display = "block"; }
+}
+function formatNumber(value, digits) {
+    var n = Number(value);
+    if (isNaN(n)) { return ""; }
+    return n.toFixed(digits).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+function selectTank(key) {
+    activeTank = key;
+    var cfg = tankConfigs[key];
+    document.getElementById("balanceBtn").className = key === "balance" ? "tank-btn active" : "tank-btn";
+    document.getElementById("manureBtn").className = key === "manure" ? "tank-btn active" : "tank-btn";
+    document.getElementById("tankName").innerHTML = cfg.name;
+    document.getElementById("cur").setAttribute("max", cfg.max);
+    document.getElementById("tar").setAttribute("max", cfg.max);
+    document.getElementById("cur").value = "";
+    document.getElementById("tar").value = "";
+    document.getElementById("hours").value = "";
+    document.getElementById("flow").innerHTML = "입력 대기";
+    document.getElementById("detail").innerHTML = "현재 수위와 운전시간을 입력하세요.";
+    document.getElementById("err").innerHTML = "";
+    var basis = "";
+    for (var i=0; i<cfg.basis.length; i++) {
+      basis += '<div class="basisrow"><span>'+cfg.basis[i][0]+'</span><b>'+cfg.basis[i][1]+'</b></div>';
+    }
+    document.getElementById("basisContent").innerHTML = basis;
+    var formula = "<ol class=\"formula-lines\">";
+    for (var j=0; j<cfg.formula.length; j++) formula += "<li>"+cfg.formula[j]+"</li>";
+    formula += "</ol>";
+    document.getElementById("formulaContent").innerHTML = formula;
+    document.getElementById("curLabel").innerHTML = "현재 수위 (m)";
+    document.getElementById("tarLabel").innerHTML = "목표 수위 (m)";
+}
+function calc() {
+    var cfg = tankConfigs[activeTank];
+    var curEl = document.getElementById("cur");
+    var tarEl = document.getElementById("tar");
+    var hoursEl = document.getElementById("hours");
+    var c = parseFloat(curEl.value);
+    var t = parseFloat(tarEl.value);
+    var h = parseFloat(hoursEl.value);
+    var er = document.getElementById("err");
+    var f = document.getElementById("flow");
+    var d = document.getElementById("detail");
+    function bad(message) {
+        er.innerHTML = message;
+        f.innerHTML = "계산 불가";
+        d.innerHTML = "입력값을 확인하세요.";
+    }
+    if (curEl.value === "" || tarEl.value === "" || hoursEl.value === "" ||
+        isNaN(c) || isNaN(t) || isNaN(h) || c < 0 || t < 0 || h <= 0) {
+        bad("현재 수위, 목표 수위 및 운전시간을 올바르게 입력하세요.");
+        return;
+    }
+    if (c > cfg.max || t > cfg.max) {
+        bad("수위는 전체 높이 " + cfg.max + "m를 초과할 수 없습니다.");
+        return;
+    }
+    if (c < t) {
+        bad("목표 수위가 현재 수위보다 높습니다. 수위를 낮추는 계산인지 확인하세요.");
+        return;
+    }
+    var diff = c - t;
+    var vol = diff * cfg.area;
+    var q = vol / h;
+    er.innerHTML = "";
+    f.innerHTML = formatNumber(q, 2) + " <small>m³/hr</small>";
+    d.innerHTML = "수위 차이 " + diff.toFixed(2) + "m · 운전시간 " +
+        formatNumber(h, 2) + "시간<br>필요 배출 체적 " + formatNumber(vol, 2) + "m³";
+}
+</script>
+</head>
+<body>
+<header>
+  <div class="head">
+    <div class="eyebrow">WASTEWATER FACILITY · FIELD CALCULATOR</div>
+    <h1>저류조 이송유량 계산기</h1>
+    <p>조별 운전 조건에 따른 시간당 이송유량 산정</p>
+  </div>
+</header>
+<main>
+<div class="tank-select">
+  <button type="button" id="balanceBtn" class="tank-btn active" onclick="selectTank('balance')">유량조정조</button>
+  <button type="button" id="manureBtn" class="tank-btn" onclick="selectTank('manure')">분뇨 저류조</button>
+</div>
+<div class="tank-name" id="tankName">유량조정조</div>
+<section class="card">
+  <h2>운전 조건 입력</h2>
+  <p class="desc">수위와 운전시간을 입력하면 필요 유량을 계산합니다.</p>
+  <div class="grid">
+    <div class="field">
+      <label id="curLabel" for="cur">현재 수위 (m)</label>
+      <input id="cur" type="number" min="0" max="12.6" step="any" placeholder="11.5" onkeyup="calc();" onchange="calc();">
+    </div>
+    <div class="field">
+      <label id="tarLabel" for="tar">목표 수위 (m)</label>
+      <input id="tar" type="number" min="0" max="12.6" step="any" value="1.5" onkeyup="calc();" onchange="calc();">
+    </div>
+    <div class="field last">
+      <label for="hours">운전시간 (시간)</label>
+      <input id="hours" type="number" min="0.01" step="0.1" placeholder="7" onkeyup="calc();" onchange="calc();">
+    </div>
+    <div class="clear"></div>
+  </div>
+  <div class="result">
+    <div class="caption">필요 시간당 이송 유량</div>
+    <div class="value" id="flow">입력 대기</div>
+    <div class="details" id="detail">현재 수위와 운전시간을 입력하세요.</div>
+  </div>
+  <div class="fold">
+    <button type="button" onclick="toggleFold('basis')">계산 기준값 보기　＋</button>
+    <div class="fold-content" id="basis"><div id="basisContent"><div class="basisrow"><span>전체 용량</span><b>6,000m³</b></div><div class="basisrow"><span>전체 높이</span><b>12.6m</b></div><div class="basisrow"><span>수위 1m당 환산 체적</span><b>476.19m³/m</b></div></div></div>
+  </div>
+  <div class="fold">
+    <button type="button" onclick="toggleFold('formula')">계산식 보기　＋</button>
+    <div class="fold-content" id="formula"><div id="formulaContent"><ol class="formula-lines"><li>수위 1m당 체적 = 6,000 ÷ 12.6 = 476.19m³/m</li><li>필요 배출 체적 = (현재 수위 − 목표 수위) × 476.19</li><li>필요 이송 유량 = 필요 배출 체적 ÷ 운전시간</li></ol></div></div>
+  </div>
+  <div class="error" id="err"></div>
+</section>
+</main>
+<footer>
+본 계산기는 이론상 평균 이송 유량을 산출합니다. 실제 펌프 유량은 펌프 성능곡선, 배관 손실, 병렬 운전 대수, 유입량 및 인버터 주파수에 따라 달라질 수 있습니다. 분뇨 저류조의 일일 처리용량 86.7m³/day는 별도 설계 기준값이며, 수위 변화에 따른 배출 체적 계산에는 사용하지 않습니다.
+</footer>
+</body>
+</html>
